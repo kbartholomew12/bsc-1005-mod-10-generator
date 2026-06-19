@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Could Mendel Explain This? Genetics Discussion Generator</title>
+  <style>
+    :root{
+      --vc-red:#bf311a;
+      --vc-red-dark:#8f2414;
+      --teal:#167d79;
+      --teal-dark:#0f5c59;
+      --purple:#6f4bb8;
+      --gold:#d7a928;
+      --coral:#db6b57;
+      --green:#4f8c5b;
+      --blue:#3974b8;
+      --ink:#23303d;
+      --muted:#5f6d79;
+      --paper:#ffffff;
+      --soft:#f5f8f9;
+      --line:#dce5e8;
+      --success:#196b47;
+      --warning:#8a4d08;
+      --shadow:0 16px 38px rgba(35,48,61,.12);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 4% 0%, rgba(22,125,121,.13), transparent 28rem),
+        radial-gradient(circle at 100% 6%, rgba(111,75,184,.11), transparent 25rem),
+        linear-gradient(180deg,#ffffff,#f4f7f8);
+      min-height:100vh;
+    }
+
+    button,input,select,textarea{font:inherit}
+    button{touch-action:manipulation}
+
+    .shell{max-width:1120px;margin:0 auto;padding:20px 14px 48px}
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      background:linear-gradient(180deg,#ffffff,#f7fafb);
+      color:var(--ink);
+      border-radius:30px;
+      box-shadow:var(--shadow);
+      padding:18px;
+      border:1px solid var(--line);
+    }
+    .hero-grid{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+      align-items:center;
+    }
+    .hero-banner{
+      display:block;
+      width:100%;
+      height:auto;
+      border-radius:23px;
+      border:1px solid #dfe8ea;
+      box-shadow:0 12px 28px rgba(35,48,61,.09);
+      background:#fff;
+    }
+    .hero-copy{
+      text-align:center;
+      padding:2px 10px 5px;
+    }
+    .eyebrow{
+      text-transform:uppercase;
+      letter-spacing:.13em;
+      font-weight:900;
+      font-size:.78rem;
+      color:var(--teal-dark);
+      margin-bottom:7px;
+    }
+    h1{
+      font-size:clamp(1.8rem,4vw,3.4rem);
+      line-height:1;
+      margin:0 0 10px;
+      letter-spacing:-.03em;
+      color:#17383a;
+    }
+    .hero p{
+      color:var(--ink);
+      font-size:1.02rem;
+      line-height:1.55;
+      margin:0 auto;
+      max-width:850px;
+    }
+
+    .progress-area{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin:18px 0 12px;
+      flex-wrap:wrap;
+    }
+    .progress-label{font-weight:900;color:var(--teal-dark);font-size:.92rem}
+    .progress-track{
+      flex:1;
+      min-width:220px;
+      height:13px;
+      background:#e1eaec;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid #d3dfe1;
+    }
+    .progress-fill{
+      width:0;
+      height:100%;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--teal),var(--purple),var(--coral));
+      transition:width .25s ease;
+    }
+
+    .panel{
+      display:none;
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:26px;
+      margin-top:14px;
+    }
+    .panel.active{display:block;animation:fade .2s ease}
+    @keyframes fade{
+      from{opacity:.25;transform:translateY(6px)}
+      to{opacity:1;transform:none}
+    }
+
+    h2{font-size:clamp(1.5rem,3vw,2.35rem);line-height:1.08;margin:0 0 10px;color:#17383a}
+    h3{font-size:1.1rem;margin:20px 0 8px;color:#17383a}
+    p{line-height:1.6}
+    .muted{color:var(--muted)}
+    .small{font-size:.9rem}
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding:7px 11px;
+      border-radius:999px;
+      background:#e8f7f5;
+      color:var(--teal-dark);
+      border:1px solid #c5e9e4;
+      font-size:.78rem;
+      font-weight:900;
+      margin-bottom:10px;
+    }
+
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+    .info-card,.choice-card,.result-card,.prompt-card,.notice{
+      border:1px solid var(--line);
+      border-radius:19px;
+      background:#fff;
+    }
+    .info-card{padding:17px;background:linear-gradient(180deg,#fff,#f8fbfb)}
+    .info-card h3{margin-top:0}
+    .notice{padding:15px;background:#fffaf0;border-color:#efdca8;color:#5c480d;margin:14px 0}
+    .notice.safe{background:#f1f8ff;border-color:#c9dff5;color:#244c72}
+    .notice strong{color:inherit}
+
+    label.field-label{
+      display:block;
+      font-weight:850;
+      color:#17383a;
+      margin:14px 0 7px;
+    }
+    input[type="text"],select,textarea{
+      width:100%;
+      border:1px solid #cad7da;
+      border-radius:14px;
+      background:#fff;
+      color:var(--ink);
+      padding:12px 13px;
+      outline:none;
+    }
+    textarea{min-height:100px;resize:vertical}
+    input[type="text"]:focus,select:focus,textarea:focus{
+      border-color:var(--teal);
+      box-shadow:0 0 0 4px rgba(22,125,121,.12);
+    }
+
+    .choice-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin-top:10px;
+    }
+    .choice-card{
+      position:relative;
+      padding:14px;
+      cursor:pointer;
+      transition:.15s ease;
+      min-height:128px;
+    }
+    .choice-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(35,48,61,.09)}
+    .choice-card input{
+      position:absolute;
+      top:12px;
+      right:12px;
+      accent-color:var(--teal);
+      width:18px;
+      height:18px;
+    }
+    .choice-card.selected{
+      border-color:var(--teal);
+      box-shadow:0 0 0 4px rgba(22,125,121,.12);
+      background:#f2fbfa;
+    }
+    .choice-icon{
+      width:48px;height:48px;border-radius:15px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:1.7rem;
+      background:#eef7f7;
+      margin-bottom:9px;
+    }
+    .choice-title{font-weight:900;color:#17383a;margin-bottom:4px}
+    .choice-card p{font-size:.88rem;color:var(--muted);margin:0;line-height:1.4}
+
+    .button-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:20px;
+      align-items:center;
+    }
+    button{
+      border:0;
+      border-radius:999px;
+      padding:12px 18px;
+      background:var(--teal);
+      color:#fff;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow:0 9px 21px rgba(22,125,121,.22);
+      transition:.12s ease;
+    }
+    button:hover{transform:translateY(-1px);background:var(--teal-dark)}
+    button.secondary{background:#2e3a45;box-shadow:0 9px 21px rgba(35,48,61,.16)}
+    button.ghost{background:#fff;color:var(--teal-dark);border:1px solid #bcd9d6;box-shadow:none}
+    button.danger{background:#a83d32}
+    button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+
+    .feedback{
+      display:none;
+      margin-top:12px;
+      border-radius:15px;
+      padding:12px 14px;
+      font-weight:750;
+      line-height:1.45;
+    }
+    .feedback.show{display:block}
+    .feedback.good{background:#eaf8f1;border:1px solid #bfe6d0;color:var(--success)}
+    .feedback.fix{background:#fff4e8;border:1px solid #f2d0a8;color:var(--warning)}
+
+    .assignment-preview{
+      border:1px solid var(--line);
+      border-radius:22px;
+      overflow:hidden;
+      background:#fff;
+      margin-top:18px;
+    }
+    .assignment-top{
+      padding:20px;
+      color:#fff;
+      background:linear-gradient(135deg,var(--teal-dark),var(--teal),var(--purple));
+    }
+    .assignment-top h3{color:#fff;margin:0 0 5px;font-size:1.4rem}
+    .assignment-body{padding:20px}
+    .summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .summary-item{
+      padding:13px;
+      background:#f6fafb;
+      border:1px solid #dde9eb;
+      border-radius:15px;
+    }
+    .summary-item span{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:900;margin-bottom:4px}
+    .summary-item strong{color:#17383a}
+
+    .lock-box{
+      margin-top:18px;
+      padding:15px;
+      border:1px dashed #b9cccf;
+      border-radius:17px;
+      background:#fafcfc;
+    }
+
+    .prompt-card{
+      padding:17px;
+      margin:12px 0;
+      box-shadow:0 7px 18px rgba(35,48,61,.05);
+    }
+    .prompt-number{
+      display:inline-flex;
+      width:31px;height:31px;border-radius:50%;
+      background:var(--purple);color:#fff;
+      align-items:center;justify-content:center;
+      font-weight:900;
+      margin-right:8px;
+    }
+    .prompt-card h3{display:inline;margin:0;color:#17383a}
+    .prompt-card ul{padding-left:21px;line-height:1.55}
+    .prompt-card li{margin:6px 0}
+
+    .extension-card{
+      background:linear-gradient(180deg,#fffaf3,#fff);
+      border-color:#ecd7a4;
+    }
+    .peer-card{
+      background:linear-gradient(180deg,#f5f0ff,#fff);
+      border-color:#d7c7f2;
+    }
+
+    .copy-box{
+      background:#f5f8fa;
+      border:1px solid #d9e4e7;
+      border-radius:18px;
+      padding:16px;
+      white-space:pre-wrap;
+      font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+      font-size:.9rem;
+      line-height:1.55;
+      max-height:480px;
+      overflow:auto;
+    }
+
+    .locked-banner{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      border-radius:15px;
+      background:#eaf8f1;
+      border:1px solid #bfe6d0;
+      color:#196b47;
+      padding:12px 14px;
+      font-weight:850;
+      margin-bottom:16px;
+    }
+
+    .hidden{display:none!important}
+    .print-only{display:none}
+
+    @media(max-width:850px){
+      .hero-grid,.grid-2,.grid-3,.summary-grid{grid-template-columns:1fr}
+      .choice-grid{grid-template-columns:1fr 1fr}
+      .panel{padding:19px}
+      .hero{padding:22px}
+    }
+    @media(max-width:540px){
+      .choice-grid{grid-template-columns:1fr}
+      .button-row button{width:100%;justify-content:center}
+      .hero h1{font-size:2.4rem}
+    }
+
+    @media print{
+      body{background:#fff}
+      .hero,.progress-area,.panel:not(#panel-final),.no-print{display:none!important}
+      .shell{max-width:100%;padding:0}
+      #panel-final{display:block!important;border:0;box-shadow:none;padding:0;margin:0}
+      .print-only{display:block}
+      .prompt-card,.assignment-preview{break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="hero-grid">
+        <img
+          class="hero-banner"
+          src="assets/genetics-case-files-header.png"
+          alt="Genetics Case Files header artwork featuring DNA, chromosomes, a pedigree chart, a Punnett square, and pea plant imagery."
+        />
+        <div class="hero-copy">
+          <div class="eyebrow">Genetics Discussion Generator</div>
+          <h1>Could Mendel Explain This?</h1>
+          <p>Create a personalized, hypothetical genetics investigation using an observable trait from yourself, a pet, a plant, or an instructor-provided example.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress-area no-print">
+      <div class="progress-label" id="progressLabel">Step 1 of 5: Overview</div>
+      <div class="progress-track" aria-label="Generator progress"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <main>
+      <section class="panel active" id="panel-overview" data-title="Overview">
+        <span class="badge">Purpose • Task • Criteria</span>
+        <h2>Build Your Unique Discussion Assignment</h2>
+        <div class="grid-3">
+          <div class="info-card">
+            <h3>Purpose</h3>
+            <p>Apply Mendel’s laws, Punnett-square reasoning, meiosis, pedigrees, non-Mendelian inheritance, and sex-linked inheritance to a personalized case.</p>
+          </div>
+          <div class="info-card">
+            <h3>Task</h3>
+            <p>Select a subject and visible trait. The generator will assign a hypothetical model, genetic cross, extension challenge, and peer-response role.</p>
+          </div>
+          <div class="info-card">
+            <h3>Criteria for success</h3>
+            <p>Use original evidence, distinguish observation from inference, show your reasoning, and explain the limits of the simplified model.</p>
+          </div>
+        </div>
+
+        <div class="notice safe">
+          <strong>Privacy first:</strong> Do not share medical information, genetic-test results, or sensitive family history. You may use a pet, plant, or instructor-provided example instead of yourself.
+        </div>
+
+        <div class="notice">
+          <strong>Important:</strong> The model you receive is hypothetical. It does not prove the actual genotype of you, your pet, or your plant, and it may intentionally simplify a complex trait.
+        </div>
+
+        <div class="button-row">
+          <button onclick="nextPanel()">Begin →</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-subject" data-title="Choose a Subject">
+        <span class="badge">Step 2</span>
+        <h2>Choose Your Observation Subject</h2>
+        <p class="muted">Your original post will include a photo, short video, or hand-drawn observation of the subject you choose.</p>
+
+        <label class="field-label" for="studentName">Student name</label>
+        <input id="studentName" type="text" autocomplete="name" placeholder="Enter your full name" />
+
+        <div class="choice-grid" id="subjectChoices">
+          <label class="choice-card">
+            <input type="radio" name="subject" value="self" />
+            <div class="choice-icon">🧑</div>
+            <div class="choice-title">Myself</div>
+            <p>Use a nonmedical, visible trait such as height, natural hair texture, or eye color.</p>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="subject" value="pet" />
+            <div class="choice-icon">🐾</div>
+            <div class="choice-title">My pet</div>
+            <p>Use a visible trait such as fur length, coat pattern, ear shape, or eye color.</p>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="subject" value="plant" />
+            <div class="choice-icon">🌿</div>
+            <div class="choice-title">A plant</div>
+            <p>Use flower color, leaf pattern, height, variegation, or leaf shape.</p>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="subject" value="provided" />
+            <div class="choice-icon">🔬</div>
+            <div class="choice-title">Provided example</div>
+            <p>Use a fictional pea plant, flower, or animal case without sharing a personal image.</p>
+          </label>
+        </div>
+
+        <div id="subjectFeedback" class="feedback"></div>
+
+        <div class="button-row">
+          <button class="secondary" onclick="prevPanel()">← Back</button>
+          <button onclick="goToTrait()">Continue →</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-trait" data-title="Choose a Trait">
+        <span class="badge">Step 3</span>
+        <h2>Choose an Observable Trait</h2>
+        <p class="muted">Choose only what can be observed. You will later explain why phenotype alone cannot reveal an actual genotype.</p>
+
+        <label class="field-label" for="traitSelect">Observable trait</label>
+        <select id="traitSelect">
+          <option value="">Choose a subject first</option>
+        </select>
+
+        <div id="otherTraitWrap" class="hidden">
+          <label class="field-label" for="otherTrait">Name the visible trait</label>
+          <input id="otherTrait" type="text" placeholder="Example: tail length or leaf edge shape" />
+        </div>
+
+        <label class="field-label" for="observationNote">Brief observation note</label>
+        <textarea id="observationNote" placeholder="Describe only what you can see. Example: My dog has short fur and a solid dark coat."></textarea>
+
+        <div class="notice safe">
+          Your final Canvas post must include an original photo, short video, or hand-drawn observation with at least two labels or arrows identifying the phenotype.
+        </div>
+
+        <div id="traitFeedback" class="feedback"></div>
+
+        <div class="button-row">
+          <button class="secondary" onclick="prevPanel()">← Back</button>
+          <button onclick="generateAssignment()">Generate My Assignment →</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-preview" data-title="Preview and Lock">
+        <span class="badge">Step 4</span>
+        <h2>Preview Your Assignment</h2>
+        <p class="muted">Review the assignment below. Lock it before beginning your Canvas discussion post.</p>
+
+        <div id="previewContent"></div>
+
+        <div class="lock-box">
+          <label style="display:flex;gap:10px;align-items:flex-start;font-weight:750;margin:0;">
+            <input id="lockCheck" type="checkbox" style="margin-top:4px;width:18px;height:18px;accent-color:var(--teal);" />
+            <span>I understand that this is a hypothetical genetics model and that I cannot determine an actual genotype from appearance alone.</span>
+          </label>
+        </div>
+
+        <div id="lockFeedback" class="feedback"></div>
+
+        <div class="button-row">
+          <button class="secondary" onclick="prevPanel()">← Back</button>
+          <button class="ghost" onclick="generateAssignment(true)">Generate a different assignment</button>
+          <button onclick="lockAssignment()">Lock My Assignment</button>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-final" data-title="Your Assignment">
+        <div class="print-only">
+          <h1>Could Mendel Explain This? Discussion Assignment</h1>
+        </div>
+        <div id="lockedStatus" class="locked-banner">🔒 Your assignment is locked and saved in this browser.</div>
+        <span class="badge no-print">Step 5</span>
+        <h2>Your Personalized Discussion Assignment</h2>
+        <p class="muted no-print">Copy the assignment summary into the top of your Canvas discussion post, then complete each required section.</p>
+
+        <div id="finalAssignment"></div>
+
+        <h3 class="no-print">Copy-ready assignment summary</h3>
+        <div id="copyBox" class="copy-box"></div>
+
+        <div class="button-row no-print">
+          <button onclick="copyAssignment()">Copy My Assignment</button>
+          <button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+          <button class="ghost" onclick="resetGenerator()">Start Over</button>
+        </div>
+
+        <div id="copyFeedback" class="feedback"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mendelDiscussionLockedAssignmentV1';
+
+    const panels = [
+      'panel-overview',
+      'panel-subject',
+      'panel-trait',
+      'panel-preview',
+      'panel-final'
+    ];
+    let currentPanel = 0;
+
+    const state = {
+      studentName:'',
+      subject:'',
+      traitKey:'',
+      traitLabel:'',
+      observation:'',
+      assignment:null,
+      locked:false
+    };
+
+    const subjectNames = {
+      self:'Myself',
+      pet:'My pet',
+      plant:'A plant',
+      provided:'Instructor-provided example'
+    };
+
+    const traitLibrary = {
+      self:[
+        {key:'height',label:'Height',symbol:'H',dominant:'taller phenotype',recessive:'shorter phenotype'},
+        {key:'hair-texture',label:'Natural hair texture',symbol:'C',dominant:'curlier texture',recessive:'straighter texture'},
+        {key:'hair-color',label:'Natural hair color',symbol:'D',dominant:'darker hair',recessive:'lighter hair'},
+        {key:'eye-color',label:'Eye color',symbol:'P',dominant:'more pigmented eye color',recessive:'less pigmented eye color'},
+        {key:'other',label:'Another visible trait',symbol:'A',dominant:'Trait form 1',recessive:'Trait form 2'}
+      ],
+      pet:[
+        {key:'fur-length',label:'Fur length',symbol:'L',dominant:'short fur',recessive:'long fur'},
+        {key:'coat-color',label:'Coat color',symbol:'D',dominant:'darker coat',recessive:'lighter coat'},
+        {key:'coat-pattern',label:'Coat pattern',symbol:'S',dominant:'solid coat',recessive:'patterned coat'},
+        {key:'ear-shape',label:'Ear shape',symbol:'U',dominant:'upright ears',recessive:'floppy ears'},
+        {key:'eye-color',label:'Eye color',symbol:'P',dominant:'more pigmented eye color',recessive:'less pigmented eye color'},
+        {key:'other',label:'Another visible trait',symbol:'A',dominant:'Trait form 1',recessive:'Trait form 2'}
+      ],
+      plant:[
+        {key:'flower-color',label:'Flower color',symbol:'P',dominant:'colored flowers',recessive:'white flowers'},
+        {key:'leaf-pattern',label:'Leaf pattern',symbol:'S',dominant:'solid-colored leaves',recessive:'patterned leaves'},
+        {key:'plant-height',label:'Plant height',symbol:'T',dominant:'tall plants',recessive:'short plants'},
+        {key:'variegation',label:'Leaf variegation',symbol:'V',dominant:'non-variegated leaves',recessive:'variegated leaves'},
+        {key:'leaf-shape',label:'Leaf shape',symbol:'B',dominant:'broad leaves',recessive:'narrow leaves'},
+        {key:'other',label:'Another visible trait',symbol:'A',dominant:'Trait form 1',recessive:'Trait form 2'}
+      ],
+      provided:[
+        {key:'seed-shape',label:'Pea seed shape',symbol:'R',dominant:'round seeds',recessive:'wrinkled seeds'},
+        {key:'seed-color',label:'Pea seed color',symbol:'Y',dominant:'yellow seeds',recessive:'green seeds'},
+        {key:'flower-color',label:'Pea flower color',symbol:'P',dominant:'purple flowers',recessive:'white flowers'},
+        {key:'pod-shape',label:'Pea pod shape',symbol:'I',dominant:'inflated pods',recessive:'constricted pods'},
+        {key:'fur-length',label:'Fictional animal fur length',symbol:'L',dominant:'short fur',recessive:'long fur'}
+      ]
+    };
+
+    const crossTemplates = [
+      {name:'Heterozygous × heterozygous',pattern:'Aa × Aa'},
+      {name:'Heterozygous × homozygous recessive',pattern:'Aa × aa'},
+      {name:'Homozygous dominant × homozygous recessive',pattern:'AA × aa'},
+      {name:'Homozygous dominant × heterozygous',pattern:'AA × Aa'}
+    ];
+
+    const extensionTemplates = [
+      {
+        id:'pedigree-recessive',
+        title:'Human Disorder + Pedigree: Cystic Fibrosis',
+        type:'Pedigree Detective',
+        prompt:'Using your course materials, identify the inheritance pattern and one or two major symptoms of cystic fibrosis. Then explain why two unaffected parents can have an affected child and identify two pedigree clues that support your conclusion.'
+      },
+      {
+        id:'pedigree-dominant',
+        title:'Human Disorder + Pedigree: Huntington Disease',
+        type:'Pedigree Detective',
+        prompt:'Using your course materials, identify the inheritance pattern and one or two major symptoms of Huntington disease. Then explain why the trait commonly appears in every generation and identify two pedigree clues that support your conclusion.'
+      },
+      {
+        id:'dihybrid',
+        title:'Dihybrid Cross Challenge',
+        type:'Independent Assortment',
+        prompt:'A fictional organism is heterozygous for two independently assorting genes: AaBb × AaBb. List all possible gametes, state the expected phenotype ratio, and explain how metaphase I of meiosis produces the different allele combinations.'
+      },
+      {
+        id:'incomplete',
+        title:'Incomplete Dominance Challenge',
+        type:'Beyond Mendel',
+        prompt:'In a fictional flower, C¹C¹ is red, C²C² is white, and C¹C² is pink. Solve C¹C² × C¹C², report genotype and phenotype probabilities, and explain how this differs from complete dominance.'
+      },
+      {
+        id:'codominance',
+        title:'Codominance Challenge',
+        type:'Beyond Mendel',
+        prompt:'Use ABO blood type as a codominance example. For the cross Iᴬi × Iᴮi, list the possible offspring genotypes and phenotypes, then explain why Iᴬ and Iᴮ are codominant while i is recessive.'
+      },
+      {
+        id:'polygenic',
+        title:'Polygenic and Multifactorial Challenge',
+        type:'Beyond Mendel',
+        prompt:'Explain why a human trait such as height is better described as polygenic and multifactorial than as a one-gene dominant/recessive trait. Identify one genetic influence and one environmental influence.'
+      },
+      {
+        id:'epistasis',
+        title:'Epistasis Challenge',
+        type:'Gene Interaction',
+        prompt:'A pigment gene determines color, but a second gene determines whether pigment is produced at all. Explain how the second gene can mask the first gene and why this is called epistasis.'
+      },
+      {
+        id:'pleiotropy',
+        title:'Pleiotropy Challenge',
+        type:'Gene Interaction',
+        prompt:'Marfan syndrome can affect the skeleton, eyes, heart, and blood vessels. Explain how one gene can influence several body systems and why this is an example of pleiotropy.'
+      },
+      {
+        id:'linkage',
+        title:'Linkage Challenge',
+        type:'Chromosome Mapping',
+        prompt:'Two genes are located close together on the same chromosome. Explain why their alleles may be inherited together more often than expected under independent assortment and how crossing-over can sometimes separate them.'
+      },
+      {
+        id:'xlinked',
+        title:'X-Linked Inheritance Challenge',
+        type:'Sex-Linked Inheritance',
+        prompt:'Solve XᴺXⁿ × XᴺY for an X-linked recessive vision trait. Report the probabilities for daughters and sons separately, and explain why males are more likely to express an X-linked recessive allele.'
+      }
+    ];
+
+    const peerRoles = [
+      {
+        title:'Probability Checker',
+        directions:'Check the classmate’s gametes, Punnett square, and probabilities. Identify one correct element, one correction or clarification, and one genetics-based what-if question.'
+      },
+      {
+        title:'Model Skeptic',
+        directions:'Identify one conclusion supported by the evidence and one conclusion that cannot be made from phenotype alone. End with a question about the limits of the genetic model.'
+      },
+      {
+        title:'Meiosis Connector',
+        directions:'Add or clarify how segregation, independent assortment, crossing-over, or chromosome behavior explains the classmate’s result. Include one correction or extension.'
+      },
+      {
+        title:'What-If Investigator',
+        directions:'Change one parent genotype or inheritance pattern and predict what would change. Include one accurate observation about the original post and one follow-up question.'
+      }
+    ];
+
+    function $(id){return document.getElementById(id)}
+    function sanitize(text){
+      return String(text ?? '').replace(/[&<>"']/g, ch => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+      }[ch]));
+    }
+    function randomItem(arr){return arr[Math.floor(Math.random()*arr.length)]}
+    function randomDigits(){return String(Math.floor(1000+Math.random()*9000))}
+    function slug(text){
+      return String(text).toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,12);
+    }
+    function setFeedback(id,type,message){
+      const el=$(id);
+      el.className=`feedback show ${type}`;
+      el.innerHTML=message;
+    }
+    function clearFeedback(id){
+      const el=$(id);
+      el.className='feedback';
+      el.innerHTML='';
+    }
+
+    function showPanel(index){
+      currentPanel=Math.max(0,Math.min(index,panels.length-1));
+      panels.forEach((id,i)=>$(id).classList.toggle('active',i===currentPanel));
+      updateProgress();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function nextPanel(){showPanel(currentPanel+1)}
+    function prevPanel(){showPanel(currentPanel-1)}
+    function updateProgress(){
+      const title=$(panels[currentPanel]).dataset.title;
+      $('progressLabel').textContent=`Step ${currentPanel+1} of ${panels.length}: ${title}`;
+      $('progressFill').style.width=`${(currentPanel/(panels.length-1))*100}%`;
+    }
+
+    document.querySelectorAll('.choice-card input').forEach(input=>{
+      input.addEventListener('change',()=>{
+        document.querySelectorAll('.choice-card').forEach(card=>card.classList.remove('selected'));
+        input.closest('.choice-card').classList.add('selected');
+      });
+    });
+
+    $('traitSelect').addEventListener('change',()=>{
+      $('otherTraitWrap').classList.toggle('hidden',$('traitSelect').value!=='other');
+    });
+
+    function goToTrait(){
+      clearFeedback('subjectFeedback');
+      const name=$('studentName').value.trim();
+      const selected=document.querySelector('input[name="subject"]:checked');
+      if(!name || !selected){
+        setFeedback('subjectFeedback','fix','Enter your name and choose one observation subject.');
+        return;
+      }
+      state.studentName=name;
+      state.subject=selected.value;
+      populateTraits();
+      nextPanel();
+    }
+
+    function populateTraits(){
+      const options=traitLibrary[state.subject] || [];
+      $('traitSelect').innerHTML='<option value="">Choose a visible trait</option>'+
+        options.map(t=>`<option value="${sanitize(t.key)}">${sanitize(t.label)}</option>`).join('');
+      $('otherTraitWrap').classList.add('hidden');
+      $('otherTrait').value='';
+    }
+
+    function selectedTraitObject(){
+      const options=traitLibrary[state.subject] || [];
+      return options.find(t=>t.key===$('traitSelect').value);
+    }
+
+    function modelFromTrait(trait,cross){
+      const upper=trait.symbol.toUpperCase();
+      const lower=upper.toLowerCase();
+      return {
+        symbol:upper,
+        dominant:trait.dominant,
+        recessive:trait.recessive,
+        crossName:cross.name,
+        cross:cross.pattern.replaceAll('A',upper).replaceAll('a',lower)
+      };
+    }
+
+    function generateAssignment(){
+      clearFeedback('traitFeedback');
+
+      const trait=selectedTraitObject();
+      const observation=$('observationNote').value.trim();
+      if(!trait){
+        setFeedback('traitFeedback','fix','Choose an observable trait.');
+        return;
+      }
+      if(trait.key==='other' && $('otherTrait').value.trim().length<3){
+        setFeedback('traitFeedback','fix','Name the visible trait you plan to investigate.');
+        return;
+      }
+      if(observation.length<12){
+        setFeedback('traitFeedback','fix','Add a brief observation describing only what you can see.');
+        return;
+      }
+
+      state.traitKey=trait.key;
+      state.traitLabel=trait.key==='other' ? $('otherTrait').value.trim() : trait.label;
+      state.observation=observation;
+
+      const cross=randomItem(crossTemplates);
+      const model=modelFromTrait(trait,cross);
+      const extension=randomItem(extensionTemplates);
+      const peerRole=randomItem(peerRoles);
+      const code=`${slug(state.subject)}-${slug(state.traitLabel)}-${slug(extension.id)}-${randomDigits()}`;
+
+      state.assignment={
+        subjectName:subjectNames[state.subject],
+        traitLabel:state.traitLabel,
+        observation:state.observation,
+        model,
+        extension,
+        peerRole,
+        caseCode:code
+      };
+      state.locked=false;
+      $('lockCheck').checked=false;
+      clearFeedback('lockFeedback');
+      renderPreview();
+      showPanel(3);
+    }
+
+    function renderPreview(){
+      const a=state.assignment;
+      $('previewContent').innerHTML=`
+        <div class="assignment-preview">
+          <div class="assignment-top">
+            <h3>${sanitize(state.studentName)}’s Genetics Case</h3>
+            <div>Case code: <strong>${sanitize(a.caseCode)}</strong></div>
+          </div>
+          <div class="assignment-body">
+            <div class="summary-grid">
+              <div class="summary-item"><span>Subject</span><strong>${sanitize(a.subjectName)}</strong></div>
+              <div class="summary-item"><span>Observed trait</span><strong>${sanitize(a.traitLabel)}</strong></div>
+              <div class="summary-item"><span>Hypothetical model</span><strong>${sanitize(a.model.symbol)} = ${sanitize(a.model.dominant)}; ${sanitize(a.model.symbol.toLowerCase())} = ${sanitize(a.model.recessive)}</strong></div>
+              <div class="summary-item"><span>Assigned cross</span><strong>${sanitize(a.model.cross)}</strong></div>
+              <div class="summary-item"><span>Extension</span><strong>${sanitize(a.extension.title)}</strong></div>
+              <div class="summary-item"><span>Peer role</span><strong>${sanitize(a.peerRole.title)}</strong></div>
+            </div>
+            <div class="notice" style="margin-bottom:0;">
+              <strong>For this investigation only:</strong> Treat the assigned alleles and cross as a simplified model. Do not claim that the model proves the actual genetics of your chosen subject.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function lockAssignment(){
+      clearFeedback('lockFeedback');
+      if(!$('lockCheck').checked){
+        setFeedback('lockFeedback','fix','Check the acknowledgment box before locking your assignment.');
+        return;
+      }
+      state.locked=true;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({
+        studentName:state.studentName,
+        subject:state.subject,
+        traitKey:state.traitKey,
+        traitLabel:state.traitLabel,
+        observation:state.observation,
+        assignment:state.assignment,
+        locked:true
+      }));
+      renderFinal();
+      showPanel(4);
+    }
+
+    function requiredPostHtml(){
+      const a=state.assignment;
+      return `
+        <div class="assignment-preview">
+          <div class="assignment-top">
+            <h3>${sanitize(state.studentName)} — ${sanitize(a.caseCode)}</h3>
+            <div>${sanitize(a.subjectName)} • ${sanitize(a.traitLabel)} • ${sanitize(a.extension.type)}</div>
+          </div>
+          <div class="assignment-body">
+            <div class="summary-grid">
+              <div class="summary-item"><span>Hypothetical alleles</span><strong>${sanitize(a.model.symbol)} = ${sanitize(a.model.dominant)}<br>${sanitize(a.model.symbol.toLowerCase())} = ${sanitize(a.model.recessive)}</strong></div>
+              <div class="summary-item"><span>Assigned cross</span><strong>${sanitize(a.model.cross)}</strong></div>
+              <div class="summary-item"><span>Extension</span><strong>${sanitize(a.extension.title)}</strong></div>
+              <div class="summary-item"><span>Peer role</span><strong>${sanitize(a.peerRole.title)}</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="prompt-card">
+          <span class="prompt-number">1</span><h3>Trait Evidence</h3>
+          <ul>
+            <li>Upload an original photo, short video, or hand-drawn observation.</li>
+            <li>Add at least two arrows or labels identifying the phenotype you are examining.</li>
+            <li>State the observable phenotype in one precise sentence.</li>
+          </ul>
+        </div>
+
+        <div class="prompt-card">
+          <span class="prompt-number">2</span><h3>Observation vs. Genetic Conclusion</h3>
+          <ul>
+            <li>Complete: <em>The phenotype I can observe is…</em></li>
+            <li>Complete: <em>I cannot determine the organism’s actual genotype from appearance alone because…</em></li>
+            <li>Identify one additional piece of evidence that would be needed to support a genotype claim.</li>
+          </ul>
+        </div>
+
+        <div class="prompt-card">
+          <span class="prompt-number">3</span><h3>Assigned Genetic Model</h3>
+          <p><strong>For this investigation only:</strong> ${sanitize(a.model.symbol)} = ${sanitize(a.model.dominant)} and ${sanitize(a.model.symbol.toLowerCase())} = ${sanitize(a.model.recessive)}.</p>
+          <p><strong>Assigned cross:</strong> ${sanitize(a.model.cross)}</p>
+          <ul>
+            <li>Identify the genotype and predicted phenotype of each parent.</li>
+            <li>List the possible gametes produced by each parent.</li>
+            <li>Create and include a Punnett square.</li>
+            <li>Report genotype probabilities and phenotype probabilities.</li>
+            <li>Explain what the probabilities mean without claiming that an exact number of offspring is guaranteed.</li>
+          </ul>
+        </div>
+
+        <div class="prompt-card">
+          <span class="prompt-number">4</span><h3>Meiosis Connection</h3>
+          <p>Explain how the alleles in your assigned cross separate during meiosis. Use at least <strong>three</strong> of these terms accurately:</p>
+          <p><strong>homologous chromosomes • meiosis I • segregation • independent assortment • gamete • crossing-over</strong></p>
+        </div>
+
+        <div class="prompt-card">
+          <span class="prompt-number">5</span><h3>Reality Check</h3>
+          <ul>
+            <li>Identify one way the hypothetical model may oversimplify the real trait you observed.</li>
+            <li>Classify the real trait as most likely simple Mendelian, incomplete dominance, codominant, polygenic, multifactorial, influenced by gene interaction, or impossible to determine from the available evidence.</li>
+            <li>Support the classification with course concepts.</li>
+          </ul>
+        </div>
+
+        <div class="prompt-card extension-card">
+          <span class="prompt-number">6</span><h3>Randomized Extension: ${sanitize(a.extension.title)}</h3>
+          <p>${sanitize(a.extension.prompt)}</p>
+        </div>
+
+        <div class="prompt-card peer-card">
+          <span class="prompt-number">7</span><h3>Peer Response Role: ${sanitize(a.peerRole.title)}</h3>
+          <p>${sanitize(a.peerRole.directions)}</p>
+          <p><strong>Your reply must contain:</strong> one accurate element, one correction/limitation/clarification, and one genetics-based extension question.</p>
+        </div>
+      `;
+    }
+
+    function copyReadyText(){
+      const a=state.assignment;
+      return `GENETICS DISCUSSION ASSIGNMENT
+Student: ${state.studentName}
+Case code: ${a.caseCode}
+Subject: ${a.subjectName}
+Observed trait: ${a.traitLabel}
+My observation: ${a.observation}
+
+HYPOTHETICAL MODEL
+${a.model.symbol} = ${a.model.dominant}
+${a.model.symbol.toLowerCase()} = ${a.model.recessive}
+Assigned cross: ${a.model.cross}
+
+RANDOMIZED EXTENSION
+${a.extension.title}
+${a.extension.prompt}
+
+PEER RESPONSE ROLE
+${a.peerRole.title}
+${a.peerRole.directions}
+
+ORIGINAL POST SECTIONS
+1. Trait Evidence
+2. Observation vs. Genetic Conclusion
+3. Assigned Genetic Model
+4. Meiosis Connection
+5. Reality Check
+6. Randomized Extension
+
+Important: This is a hypothetical model. It does not prove the actual genotype of the chosen subject.`;
+    }
+
+    function renderFinal(){
+      $('finalAssignment').innerHTML=requiredPostHtml();
+      $('copyBox').textContent=copyReadyText();
+    }
+
+    async function copyAssignment(){
+      clearFeedback('copyFeedback');
+      try{
+        await navigator.clipboard.writeText(copyReadyText());
+        setFeedback('copyFeedback','good','Copied. Paste this summary at the top of your Canvas discussion post.');
+      }catch(error){
+        const range=document.createRange();
+        range.selectNodeContents($('copyBox'));
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        setFeedback('copyFeedback','fix','Automatic copying was blocked. The text has been selected; use Ctrl+C or Command+C.');
+      }
+    }
+
+    function restoreLockedAssignment(){
+      try{
+        const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if(!saved || !saved.locked || !saved.assignment) return false;
+        Object.assign(state,saved);
+        $('studentName').value=state.studentName || '';
+        renderFinal();
+        showPanel(4);
+        return true;
+      }catch(error){
+        localStorage.removeItem(STORAGE_KEY);
+        return false;
+      }
+    }
+
+    function resetGenerator(){
+      const confirmed=confirm('Start over and replace the locked assignment saved in this browser?');
+      if(!confirmed) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state.studentName='';
+      state.subject='';
+      state.traitKey='';
+      state.traitLabel='';
+      state.observation='';
+      state.assignment=null;
+      state.locked=false;
+
+      $('studentName').value='';
+      $('traitSelect').innerHTML='<option value="">Choose a subject first</option>';
+      $('observationNote').value='';
+      $('otherTrait').value='';
+      $('otherTraitWrap').classList.add('hidden');
+      $('lockCheck').checked=false;
+      document.querySelectorAll('input[name="subject"]').forEach(i=>i.checked=false);
+      document.querySelectorAll('.choice-card').forEach(c=>c.classList.remove('selected'));
+      ['subjectFeedback','traitFeedback','lockFeedback','copyFeedback'].forEach(clearFeedback);
+      showPanel(0);
+    }
+
+    updateProgress();
+    restoreLockedAssignment();
+  </script>
+</body>
+</html>
