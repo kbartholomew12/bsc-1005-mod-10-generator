@@ -42,67 +42,13 @@
     button,input,select,textarea{font:inherit}
     button{touch-action:manipulation}
 
-    .shell{max-width:1120px;margin:0 auto;padding:20px 14px 48px}
-
-    .hero{
-      position:relative;
-      overflow:hidden;
-      background:linear-gradient(180deg,#ffffff,#f7fafb);
-      color:var(--ink);
-      border-radius:30px;
-      box-shadow:var(--shadow);
-      padding:18px;
-      border:1px solid var(--line);
-    }
-    .hero-grid{
-      position:relative;
-      z-index:1;
-      display:grid;
-      grid-template-columns:1fr;
-      gap:14px;
-      align-items:center;
-    }
-    .hero-banner{
-      display:block;
-      width:100%;
-      height:auto;
-      border-radius:23px;
-      border:1px solid #dfe8ea;
-      box-shadow:0 12px 28px rgba(35,48,61,.09);
-      background:#fff;
-    }
-    .hero-copy{
-      text-align:center;
-      padding:2px 10px 5px;
-    }
-    .eyebrow{
-      text-transform:uppercase;
-      letter-spacing:.13em;
-      font-weight:900;
-      font-size:.78rem;
-      color:var(--teal-dark);
-      margin-bottom:7px;
-    }
-    h1{
-      font-size:clamp(1.8rem,4vw,3.4rem);
-      line-height:1;
-      margin:0 0 10px;
-      letter-spacing:-.03em;
-      color:#17383a;
-    }
-    .hero p{
-      color:var(--ink);
-      font-size:1.02rem;
-      line-height:1.55;
-      margin:0 auto;
-      max-width:850px;
-    }
+    .shell{max-width:1120px;margin:0 auto;padding:8px 10px 32px}
 
     .progress-area{
       display:flex;
       align-items:center;
       gap:12px;
-      margin:18px 0 12px;
+      margin:4px 0 10px;
       flex-wrap:wrap;
     }
     .progress-label{font-weight:900;color:var(--teal-dark);font-size:.92rem}
@@ -351,48 +297,22 @@
     }
 
     .hidden{display:none!important}
-    .print-only{display:none}
 
     @media(max-width:850px){
-      .hero-grid,.grid-2,.grid-3,.summary-grid{grid-template-columns:1fr}
+      .grid-2,.grid-3,.summary-grid{grid-template-columns:1fr}
       .choice-grid{grid-template-columns:1fr 1fr}
       .panel{padding:19px}
-      .hero{padding:22px}
     }
     @media(max-width:540px){
       .choice-grid{grid-template-columns:1fr}
       .button-row button{width:100%;justify-content:center}
-      .hero h1{font-size:2.4rem}
     }
 
-    @media print{
-      body{background:#fff}
-      .hero,.progress-area,.panel:not(#panel-final),.no-print{display:none!important}
-      .shell{max-width:100%;padding:0}
-      #panel-final{display:block!important;border:0;box-shadow:none;padding:0;margin:0}
-      .print-only{display:block}
-      .prompt-card,.assignment-preview{break-inside:avoid}
-    }
   </style>
 </head>
 <body>
   <div class="shell">
-    <header class="hero">
-      <div class="hero-grid">
-        <img
-          class="hero-banner"
-          src="assets/genetics-case-files-header.png"
-          alt="Genetics Case Files header artwork featuring DNA, chromosomes, a pedigree chart, a Punnett square, and pea plant imagery."
-        />
-        <div class="hero-copy">
-          <div class="eyebrow">Genetics Discussion Generator</div>
-          <h1>Could Mendel Explain This?</h1>
-          <p>Create a personalized, hypothetical genetics investigation using an observable trait from yourself, a pet, a plant, or an instructor-provided example.</p>
-        </div>
-      </div>
-    </header>
-
-    <div class="progress-area no-print">
+<div class="progress-area no-print">
       <div class="progress-label" id="progressLabel">Step 1 of 5: Overview</div>
       <div class="progress-track" aria-label="Generator progress"><div class="progress-fill" id="progressFill"></div></div>
     </div>
@@ -525,23 +445,19 @@
         </div>
       </section>
 
-      <section class="panel" id="panel-final" data-title="Your Assignment">
-        <div class="print-only">
-          <h1>Could Mendel Explain This? Discussion Assignment</h1>
-        </div>
-        <div id="lockedStatus" class="locked-banner">🔒 Your assignment is locked and saved in this browser.</div>
-        <span class="badge no-print">Step 5</span>
-        <h2>Your Personalized Discussion Assignment</h2>
-        <p class="muted no-print">Copy the assignment summary into the top of your Canvas discussion post, then complete each required section.</p>
+      <section class="panel" id="panel-final" data-title="Your Results">
+        <div id="lockedStatus" class="locked-banner">🔒 Your randomized results are locked and saved in this browser.</div>
+        <span class="badge">Step 5</span>
+        <h2>Your Randomized Genetics Results</h2>
+        <p class="muted">Copy these results into the top of your Canvas discussion post. Follow the full post and peer-reply directions provided in Canvas.</p>
 
         <div id="finalAssignment"></div>
 
-        <h3 class="no-print">Copy-ready assignment summary</h3>
+        <h3>Copy-ready results</h3>
         <div id="copyBox" class="copy-box"></div>
 
-        <div class="button-row no-print">
-          <button onclick="copyAssignment()">Copy My Assignment</button>
-          <button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+        <div class="button-row">
+          <button onclick="copyAssignment()">Copy My Results</button>
           <button class="ghost" onclick="resetGenerator()">Start Over</button>
         </div>
 
@@ -876,7 +792,7 @@
       showPanel(4);
     }
 
-    function requiredPostHtml(){
+    function resultsOnlyHtml(){
       const a=state.assignment;
       return `
         <div class="assignment-preview">
@@ -886,76 +802,37 @@
           </div>
           <div class="assignment-body">
             <div class="summary-grid">
+              <div class="summary-item"><span>Subject</span><strong>${sanitize(a.subjectName)}</strong></div>
+              <div class="summary-item"><span>Observed trait</span><strong>${sanitize(a.traitLabel)}</strong></div>
+              <div class="summary-item"><span>Your observation</span><strong>${sanitize(a.observation)}</strong></div>
+              <div class="summary-item"><span>Case code</span><strong>${sanitize(a.caseCode)}</strong></div>
               <div class="summary-item"><span>Hypothetical alleles</span><strong>${sanitize(a.model.symbol)} = ${sanitize(a.model.dominant)}<br>${sanitize(a.model.symbol.toLowerCase())} = ${sanitize(a.model.recessive)}</strong></div>
               <div class="summary-item"><span>Assigned cross</span><strong>${sanitize(a.model.cross)}</strong></div>
-              <div class="summary-item"><span>Extension</span><strong>${sanitize(a.extension.title)}</strong></div>
-              <div class="summary-item"><span>Peer role</span><strong>${sanitize(a.peerRole.title)}</strong></div>
+              <div class="summary-item"><span>Randomized extension</span><strong>${sanitize(a.extension.title)}</strong></div>
+              <div class="summary-item"><span>Peer-response role</span><strong>${sanitize(a.peerRole.title)}</strong></div>
+            </div>
+
+            <div class="prompt-card extension-card" style="margin-top:16px;">
+              <h3 style="margin-top:0;">Extension prompt</h3>
+              <p>${sanitize(a.extension.prompt)}</p>
+            </div>
+
+            <div class="prompt-card peer-card">
+              <h3 style="margin-top:0;">Peer-response role</h3>
+              <p><strong>${sanitize(a.peerRole.title)}:</strong> ${sanitize(a.peerRole.directions)}</p>
+            </div>
+
+            <div class="notice" style="margin-bottom:0;">
+              <strong>Reminder:</strong> This is a hypothetical model. It does not prove the actual genotype of your chosen subject.
             </div>
           </div>
-        </div>
-
-        <div class="prompt-card">
-          <span class="prompt-number">1</span><h3>Trait Evidence</h3>
-          <ul>
-            <li>Upload an original photo, short video, or hand-drawn observation.</li>
-            <li>Add at least two arrows or labels identifying the phenotype you are examining.</li>
-            <li>State the observable phenotype in one precise sentence.</li>
-          </ul>
-        </div>
-
-        <div class="prompt-card">
-          <span class="prompt-number">2</span><h3>Observation vs. Genetic Conclusion</h3>
-          <ul>
-            <li>Complete: <em>The phenotype I can observe is…</em></li>
-            <li>Complete: <em>I cannot determine the organism’s actual genotype from appearance alone because…</em></li>
-            <li>Identify one additional piece of evidence that would be needed to support a genotype claim.</li>
-          </ul>
-        </div>
-
-        <div class="prompt-card">
-          <span class="prompt-number">3</span><h3>Assigned Genetic Model</h3>
-          <p><strong>For this investigation only:</strong> ${sanitize(a.model.symbol)} = ${sanitize(a.model.dominant)} and ${sanitize(a.model.symbol.toLowerCase())} = ${sanitize(a.model.recessive)}.</p>
-          <p><strong>Assigned cross:</strong> ${sanitize(a.model.cross)}</p>
-          <ul>
-            <li>Identify the genotype and predicted phenotype of each parent.</li>
-            <li>List the possible gametes produced by each parent.</li>
-            <li>Create and include a Punnett square.</li>
-            <li>Report genotype probabilities and phenotype probabilities.</li>
-            <li>Explain what the probabilities mean without claiming that an exact number of offspring is guaranteed.</li>
-          </ul>
-        </div>
-
-        <div class="prompt-card">
-          <span class="prompt-number">4</span><h3>Meiosis Connection</h3>
-          <p>Explain how the alleles in your assigned cross separate during meiosis. Use at least <strong>three</strong> of these terms accurately:</p>
-          <p><strong>homologous chromosomes • meiosis I • segregation • independent assortment • gamete • crossing-over</strong></p>
-        </div>
-
-        <div class="prompt-card">
-          <span class="prompt-number">5</span><h3>Reality Check</h3>
-          <ul>
-            <li>Identify one way the hypothetical model may oversimplify the real trait you observed.</li>
-            <li>Classify the real trait as most likely simple Mendelian, incomplete dominance, codominant, polygenic, multifactorial, influenced by gene interaction, or impossible to determine from the available evidence.</li>
-            <li>Support the classification with course concepts.</li>
-          </ul>
-        </div>
-
-        <div class="prompt-card extension-card">
-          <span class="prompt-number">6</span><h3>Randomized Extension: ${sanitize(a.extension.title)}</h3>
-          <p>${sanitize(a.extension.prompt)}</p>
-        </div>
-
-        <div class="prompt-card peer-card">
-          <span class="prompt-number">7</span><h3>Peer Response Role: ${sanitize(a.peerRole.title)}</h3>
-          <p>${sanitize(a.peerRole.directions)}</p>
-          <p><strong>Your reply must contain:</strong> one accurate element, one correction/limitation/clarification, and one genetics-based extension question.</p>
         </div>
       `;
     }
 
     function copyReadyText(){
       const a=state.assignment;
-      return `GENETICS DISCUSSION ASSIGNMENT
+      return `GENETICS DISCUSSION RANDOMIZED RESULTS
 Student: ${state.studentName}
 Case code: ${a.caseCode}
 Subject: ${a.subjectName}
@@ -971,23 +848,15 @@ RANDOMIZED EXTENSION
 ${a.extension.title}
 ${a.extension.prompt}
 
-PEER RESPONSE ROLE
+PEER-RESPONSE ROLE
 ${a.peerRole.title}
 ${a.peerRole.directions}
-
-ORIGINAL POST SECTIONS
-1. Trait Evidence
-2. Observation vs. Genetic Conclusion
-3. Assigned Genetic Model
-4. Meiosis Connection
-5. Reality Check
-6. Randomized Extension
 
 Important: This is a hypothetical model. It does not prove the actual genotype of the chosen subject.`;
     }
 
     function renderFinal(){
-      $('finalAssignment').innerHTML=requiredPostHtml();
+      $('finalAssignment').innerHTML=resultsOnlyHtml();
       $('copyBox').textContent=copyReadyText();
     }
 
@@ -995,7 +864,7 @@ Important: This is a hypothetical model. It does not prove the actual genotype o
       clearFeedback('copyFeedback');
       try{
         await navigator.clipboard.writeText(copyReadyText());
-        setFeedback('copyFeedback','good','Copied. Paste this summary at the top of your Canvas discussion post.');
+        setFeedback('copyFeedback','good','Copied. Paste these randomized results at the top of your Canvas discussion post.');
       }catch(error){
         const range=document.createRange();
         range.selectNodeContents($('copyBox'));
